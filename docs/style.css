@@ -1,0 +1,111 @@
+:root {
+  color-scheme: light;
+  --zemin: #f2f5ef;
+  --yuzey: #fff;
+  --metin: #172b24;
+  --soluk: #435b50;
+  --cizgi: #80968a;
+  --ince: #c9d7ce;
+  --vurgu: #1c6249;
+  --vurgu-zemin: #e2f0e7;
+  --ust: #183b32;
+  --ust-metin: #f5faf6;
+  --odak: #1b6850;
+  --ret: #9d2b27;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="acik"]) {
+    color-scheme: dark;
+    --zemin: #111c19; --yuzey: #1b2a25; --metin: #f0f7f2; --soluk: #bfd0c5;
+    --cizgi: #839e90; --ince: #4a6458; --vurgu: #9be5bc; --vurgu-zemin: #253f33;
+    --odak: #9be5bc; --ret: #ffada7;
+  }
+}
+:root[data-tema="koyu"] {
+  color-scheme: dark;
+  --zemin: #111c19; --yuzey: #1b2a25; --metin: #f0f7f2; --soluk: #bfd0c5;
+  --cizgi: #839e90; --ince: #4a6458; --vurgu: #9be5bc; --vurgu-zemin: #253f33;
+  --odak: #9be5bc; --ret: #ffada7;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { overflow-wrap: anywhere; margin: 0; background: var(--zemin); color: var(--metin); font: 1rem/1.55 system-ui, sans-serif; }
+h1, h2, h3 { line-height: 1.15; margin: 0 0 .75rem; }
+h1 { font: 600 clamp(2rem, 6vw, 3.55rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+h2 { font: 600 clamp(1.5rem, 4vw, 2rem)/1.15 Georgia, serif; }
+h3 { margin-top: 1.6rem; font-size: 1.12rem; }
+p { margin: .7rem 0; max-width: 76ch; }
+a { color: var(--vurgu); text-underline-offset: .2em; overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; font-size: max(1rem, 16px); }
+button, input:not([type="checkbox"]), select, textarea {
+  color: var(--metin); background: var(--yuzey); border: 1px solid var(--cizgi);
+  border-radius: .38rem; min-width: 0; min-height: 2.6rem; padding: .4rem .65rem;
+}
+input:not([type="checkbox"]), select, textarea { width: 100%; }
+input[type="file"] { max-width: 100%; }
+textarea { resize: vertical; }
+button { cursor: pointer; }
+button:hover, summary:hover { background: var(--vurgu-zemin); }
+button:disabled { cursor: default; opacity: .75; }
+button.birincil { background: var(--ust); color: var(--ust-metin); border-color: var(--cizgi); }
+:focus-visible { outline: 3px solid var(--odak); outline-offset: 3px; }
+.ust :focus-visible { outline-color: #b9ecd1; }
+.kapsayici { width: min(100% - 2rem, 69rem); margin-inline: auto; }
+.ust { background: var(--ust); color: var(--ust-metin); padding: 2rem 0 0; }
+.baslik { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
+.baslik label { min-width: 7rem; }
+.ozet, .esikler { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin: 1.2rem 0 0; }
+.ozet > div, .esikler > div { border-top: 1px solid var(--cizgi); padding: .75rem .75rem .75rem 0; }
+.ozet dt { color: #d5e9df; }
+dd { margin: 0; font-size: 1.55rem; font-weight: 680; font-variant-numeric: tabular-nums; }
+nav { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: 1.25rem; }
+nav button[aria-selected="true"] { background: var(--vurgu-zemin); border-color: var(--vurgu); color: var(--vurgu); font-weight: 700; }
+[role="tabpanel"] { background: var(--yuzey); border: 1px solid var(--ince); border-radius: .65rem; padding: clamp(.85rem, 3.5vw, 2rem); }
+.satir, .alanlar { display: flex; gap: .65rem 1rem; flex-wrap: wrap; align-items: end; }
+.satir { justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.satir h2, .satir h3 { margin: 0; }
+.alanlar { margin-block: .75rem; }
+.alanlar > label { flex: 1 1 11rem; max-width: 100%; min-width: 0; }
+label { display: block; }
+label.onay { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.6rem; }
+input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--vurgu); }
+.yalniz-ekran-okuyucu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.soluk { color: var(--soluk); }
+.bos, .sonuc { background: var(--vurgu-zemin); padding: .8rem 1rem; border-radius: .35rem; }
+.sonuc:empty, [role="status"]:empty { display: none; }
+details, .sonuc-karti, .senaryo { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--ince); }
+summary { cursor: pointer; width: fit-content; font-weight: 650; padding: .45rem 0; }
+.sonuc-karti h3 { margin-top: 0; }
+.sonuc-karti li { margin-bottom: .5rem; }
+.durum-ret { color: var(--ret); }
+.durum-uygun { color: var(--vurgu); }
+fieldset { border: 1px solid var(--ince); border-radius: .35rem; min-width: 0; margin: 1rem 0; padding: 0 .8rem .55rem; }
+legend { font-weight: 650; padding-inline: .4rem; }
+.ders-tablosu { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ders-tablosu :is(td, th) { padding: .4rem .3rem; text-align: left; vertical-align: middle; }
+.ders-tablosu th:first-child { width: 22%; }
+.ders-tablosu th:nth-child(2) { width: 17%; }
+.ders-tablosu td { border-bottom: 1px solid var(--ince); }
+.ders-tablosu td label:not(.onay) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ders-tablosu tr.kontrol td { background: var(--vurgu-zemin); }
+.yno { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; padding-left: 1.2rem; }
+footer { margin-block: 1.25rem 2rem; }
+#baski { display: none; }
+@media (max-width: 48rem) {
+  .ders-tablosu, .ders-tablosu tbody { display: block; }
+  .ders-tablosu thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ders-tablosu tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--ince); border-radius: .45rem; margin: .65rem 0; padding: .35rem; }
+  .ders-tablosu td { display: block; border: 0; min-width: 0; }
+  .ders-tablosu td:first-child { grid-column: 1 / -1; }
+  .ders-tablosu td label:not(.onay) span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: block; }
+}
+@media (max-width: 24rem) {
+  .ozet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ozet > div:first-child { grid-column: 1 / -1; }
+  nav button { flex: 1 1 auto; }
+}
+@media print {
+  body > :not(#baski) { display: none; }
+  #baski { display: block; color: #000; background: #fff; overflow-wrap: anywhere; }
+  #baski h2, #baski h3 { break-after: avoid; }
+}

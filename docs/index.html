@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183b32">
+  <meta name="description" content="AGNO hesapla, not hedefi belirle ve geçiş şartlarını önceden kontrol et.">
+  <title>GNO Planlayıcı</title>
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="ikon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="ust">
+    <div class="kapsayici baslik">
+      <div>
+        <h1>GNO Planlayıcı</h1>
+        <p>Ortalamalarını hesapla, sonraki dönemi planla.</p>
+      </div>
+      <label>Tema <select id="tema"><option value="sistem">Sistem</option><option value="acik">Açık</option><option value="koyu">Koyu</option></select></label>
+    </div>
+    <div class="kapsayici">
+      <div role="status" aria-label="Not özeti"><dl class="ozet">
+        <div><dt>AGNO</dt><dd id="agno">—</dd></div>
+        <div><dt>Ortalamaya giren kredi</dt><dd id="kredi">0</dd></div>
+        <div><dt>YÖK 100’lük karşılığı</dt><dd id="yuzluk">—</dd></div>
+      </dl></div>
+    </div>
+  </header>
+  <main class="kapsayici">
+    <nav role="tablist" aria-label="Planlayıcı bölümleri">
+      <button type="button" role="tab" id="sekme-ders" aria-controls="ders" aria-selected="true">Derslerim</button>
+      <button type="button" role="tab" id="sekme-hedef" aria-controls="hedef" aria-selected="false" tabindex="-1">Hedef/Senaryo</button>
+      <button type="button" role="tab" id="sekme-donusum" aria-controls="donusum" aria-selected="false" tabindex="-1">100’lük karşılık</button>
+      <button type="button" role="tab" id="sekme-gecis" aria-controls="gecis" aria-selected="false" tabindex="-1">Geçiş ön kontrolü</button>
+      <button type="button" role="tab" id="sekme-transkript" aria-controls="transkript" aria-selected="false" tabindex="-1">Transkript</button>
+    </nav>
+    <section role="tabpanel" id="ders" aria-labelledby="sekme-ders" tabindex="0">
+      <div class="satir"><h2>Derslerim</h2><button type="button" class="birincil" id="ders-ekle">Ders ekle</button></div>
+      <div class="alanlar">
+        <label>Kredi türü <select id="kredi-turu"><option value="ulusal">Ulusal kredi</option><option value="akts">AKTS</option></select></label>
+        <label>Tekrar kuralı <select id="tekrar-kurali"><option value="son">En son not</option><option value="enYuksek">En yüksek not</option></select></label>
+        <label>Ondalık işlemi <select id="yuvarlama"><option value="yuvarla">İki haneye yuvarla</option><option value="kes">İki hanede kes</option></select></label>
+      </div>
+      <p class="soluk">Tüm derslerde aynı kredi türünü kullan. Tür seçimi girilmiş kredileri dönüştürmez. Tekrarları eşleştirmek için aynı ders kodunu, kod yoksa aynı ders adını yaz.</p>
+      <p id="ders-bos" class="bos">Henüz ders eklemedin. Derslerini tek tek girebilir veya Transkript sekmesinden aktarabilirsin.</p>
+      <div id="ders-tablosu"></div>
+      <p id="ders-uyari" role="status"></p>
+      <h3>Dönem ortalamaları (YNO)</h3>
+      <ul id="yno" class="yno"></ul>
+      <details>
+        <summary>Harf notu skalasını düzenle</summary>
+        <p>Varsayılan skala yaygın bir örnektir. Üniversitenin not, tekrar ve yuvarlama kuralları farklı olabilir. Puansız notlar ortalamaya girmez.</p>
+        <div id="skala-listesi" class="alanlar"></div>
+        <form id="skala-formu" class="alanlar">
+          <label>Yeni harf notu <input name="harf" maxlength="16" required></label>
+          <label>4’lük puan (puansızsa boş) <input name="puan" inputmode="decimal" maxlength="5"></label>
+          <button type="submit">Skalaya ekle</button>
+        </form>
+        <p id="skala-durum" role="status"></p>
+      </details>
+    </section>
+    <section role="tabpanel" id="hedef" aria-labelledby="sekme-hedef" tabindex="0" hidden>
+      <h2>Hedef ve senaryo</h2>
+      <h3>Kalan kredilerde gereken ortalama</h3>
+      <div class="alanlar">
+        <label>Hedef AGNO <input id="hedef-agno" inputmode="decimal" maxlength="5" placeholder="3,00"></label>
+        <label>Kalan kredi <input id="kalan-kredi" inputmode="decimal" maxlength="8" placeholder="30"></label>
+      </div>
+      <p class="soluk">Kalan kredilerin mevcut derslerin tekrarından oluşmadığı varsayılır.</p>
+      <p id="hedef-sonuc" class="sonuc" role="status"></p>
+      <h3>Ders tekrarı senaryoları</h3>
+      <p class="soluk">Her senaryo mevcut AGNO ile ayrı ayrı karşılaştırılır. Aynı senaryoya birden fazla ders tekrarı ekleyebilirsin.</p>
+      <button type="button" id="senaryo-ekle">Senaryo ekle</button>
+      <p id="senaryo-durum" role="status"></p>
+      <div id="senaryolar"></div>
+    </section>
+    <section role="tabpanel" id="donusum" aria-labelledby="sekme-donusum" tabindex="0" hidden>
+      <h2>100’lük karşılık</h2>
+      <div class="alanlar">
+        <label>4’lük not <input id="donusum-not" inputmode="decimal" maxlength="14" placeholder="3,00"></label>
+        <button type="button" id="donusum-kullan">AGNO’mu kullan</button>
+      </div>
+      <p id="donusum-sonuc" class="sonuc" role="status"></p>
+      <h3>Eşikler için en düşük 4’lük not</h3>
+      <dl id="esikler" class="esikler"></dl>
+      <p class="soluk">Üniversitenin kendi dönüşüm tablosu farklı olabilir. Yönetmelik md. 7/6, YÖK Yürütme Kurulunun belirlediği tabloları esas alır.</p>
+      <p><a id="tablo-kaynak">YÖK dönüşüm tablosu</a> · <a class="mevzuat-kaynak">Yönetmelik</a></p>
+    </section>
+    <section role="tabpanel" id="gecis" aria-labelledby="sekme-gecis" tabindex="0" hidden>
+      <h2>Geçiş ön kontrolü</h2>
+      <p>Senato ek kriter koyabilir (md. 7/2). Kontenjan ve takvim üniversite ve YÖK ilanlarında yer alır. Bu araç resmî karar vermez.</p>
+      <form id="gecis-formu"></form>
+      <p id="gecis-durum" class="yalniz-ekran-okuyucu" role="status"></p>
+      <div id="gecis-sonuclar"></div>
+      <p><a class="mevzuat-kaynak">Yönetmelik</a></p>
+    </section>
+    <section role="tabpanel" id="transkript" aria-labelledby="sekme-transkript" tabindex="0" hidden>
+      <h2>Transkript</h2>
+      <h3>CSV</h3>
+      <p>Beklenen sütunlar <code>ad;kredi;not;dönem</code>. Ders kodu ve tekrar bilgisi varsa <code>kod;tekrar</code> sütunlarıyla korunur.</p>
+      <div class="alanlar">
+        <label>CSV dosyası <input id="csv-dosya" type="file" accept=".csv,text/csv"></label>
+        <button type="button" id="csv-indir">Dersleri CSV indir</button>
+      </div>
+      <h3>Transkript metni</h3>
+      <p>Metni bir PDF veya öğrenci bilgi sisteminden kopyala. İçe aktarmadan önce kişisel bilgilerini çıkar.</p>
+      <label>Transkript metni <textarea id="transkript-metin" rows="6" maxlength="100000" placeholder="MAT101 Matematik I 3 5 BB"></textarea></label>
+      <div class="alanlar">
+        <label>Başlık yoksa varsayılan dönem <input id="aktarim-donem" type="number" min="1" max="14" value="1"></label>
+        <button type="button" id="yerel-ayristir">Çevrimdışı ayrıştır</button>
+        <button type="button" id="claude-ac">Claude’da aç</button>
+      </div>
+      <p class="soluk">Claude’da aç, istemi kopyalar ve ayrı bir sekme açar. Metin ancak Claude’a yapıştırıp gönderirsen cihazından çıkar.</p>
+      <label id="istem-etiket" hidden>Claude istemi <textarea id="istem" rows="5" readonly></textarea></label>
+      <label>Claude JSON yanıtı <textarea id="claude-yanit" rows="4" maxlength="100000"></textarea></label>
+      <button type="button" id="claude-onizle">Yanıtı doğrula ve önizle</button>
+      <p id="aktarim-durum" role="status"></p>
+      <div id="onizleme" hidden>
+        <h3>Aktarım önizlemesi</h3>
+        <div id="onizleme-dersler"></div>
+        <button type="button" class="birincil" id="onizleme-ekle">Derslerime ekle</button>
+      </div>
+    </section>
+    <footer>
+      <div class="alanlar">
+        <label class="onay"><input type="checkbox" id="sakla"> Bu tarayıcıda sakla</label>
+        <button type="button" id="sil">Verilerimi sil</button>
+        <button type="button" id="ozet-kopyala">Markdown özet kopyala</button>
+        <button type="button" id="yazdir">Yazdır</button>
+      </div>
+      <p id="genel-durum" role="status"></p>
+      <label id="ozet-etiket" hidden>Markdown özeti <textarea id="ozet-metin" rows="5" readonly></textarea></label>
+    </footer>
+  </main>
+  <article id="baski" aria-hidden="true"></article>
+</body>
+</html>
