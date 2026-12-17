@@ -36,6 +36,7 @@
       <button type="button" role="tab" id="sekme-donusum" aria-controls="donusum" aria-selected="false" tabindex="-1">100’lük karşılık</button>
       <button type="button" role="tab" id="sekme-gecis" aria-controls="gecis" aria-selected="false" tabindex="-1">Geçiş ön kontrolü</button>
       <button type="button" role="tab" id="sekme-transkript" aria-controls="transkript" aria-selected="false" tabindex="-1">Transkript</button>
+      <button type="button" role="tab" id="sekme-mufredat" aria-controls="mufredat" aria-selected="false" tabindex="-1">Müfredat</button>
     </nav>
     <section role="tabpanel" id="ders" aria-labelledby="sekme-ders" tabindex="0">
       <div class="satir"><h2>Derslerim</h2><button type="button" class="birincil" id="ders-ekle">Ders ekle</button></div>
@@ -122,6 +123,48 @@
         <h3>Aktarım önizlemesi</h3>
         <div id="onizleme-dersler"></div>
         <button type="button" class="birincil" id="onizleme-ekle">Derslerime ekle</button>
+      </div>
+    </section>
+    <section role="tabpanel" id="mufredat" aria-labelledby="sekme-mufredat" tabindex="0" hidden>
+      <h2>Müfredat ve önkoşul planı</h2>
+      <p class="soluk">Bu plan bir ön kontroldür, resmî değildir. Ders seçimini danışmanına doğrulat.</p>
+      <details id="plan-giris" open>
+        <summary>Müfredat yükle veya değiştir</summary>
+        <p>Bölüm sayfasından veya Excel’den tabloyu başlıklarıyla kopyala. Yarıyıl sütunu yoksa “1. Yarıyıl” veya “2. Sınıf Bahar” gibi ara başlık satırları da tanınır. CSV için şu sırayı kullan.</p>
+        <label>kod;ad;kredi;akts;dönem;önkoşul;tür
+          <textarea id="plan-metin" rows="4" maxlength="100000" placeholder="MAT102;Matematik II;4;6;2;MAT101;Z"></textarea>
+        </label>
+        <div class="alanlar">
+          <button type="button" class="birincil" id="plan-oku">Planı oluştur</button>
+          <button type="button" id="plan-ornek">Örnek müfredat</button>
+          <span class="soluk">Bilgisayar mühendisliği · Kurgusal örnek</span>
+        </div>
+        <details>
+          <summary>Dağınık PDF metnini Claude ile düzenle</summary>
+          <p>Metni yukarıya yapıştır. İstemi kopyalayıp yeni sekme açarız. Metin ancak Claude’a yapıştırıp gönderirsen paylaşılır.</p>
+          <button type="button" id="plan-ac">Claude’da aç</button>
+          <label id="plan-etiket" hidden>Claude istemi <textarea id="plan-istem" rows="5" readonly></textarea></label>
+          <label>Claude JSON yanıtı <textarea id="plan-yanit" rows="4" maxlength="100000"></textarea></label>
+          <button type="button" id="plan-dogrula">Yanıtı doğrula ve planı oluştur</button>
+          <p>Kod ve ad kaynakta aranır. Kredileri, dönemleri ve önkoşulları kendin kontrol et.</p>
+        </details>
+      </details>
+      <p role="status" id="plan-durum"></p>
+      <div id="plan-icerik" hidden>
+        <p id="plan-kurgu" class="sonuc" hidden>Kurgusal örnek · Bilgisayar mühendisliği</p>
+        <div class="alanlar">
+          <label>Planın başlangıç yarıyılı <select id="plan-yariyil"></select></label>
+          <label>Dönem başına AKTS üst sınırı <input id="plan-sinir" type="number" min="0.01" max="100" step="0.01" value="30"></label>
+          <label class="onay"><input type="checkbox" id="plan-kosullu"> DD ve DC’yi geçmiş say</label>
+        </div>
+        <p class="soluk">Üst sınır üniversite yönetmeliğine göre değişir. Tahmin, alt dönemleri önce yerleştirir ve her dersin ilk denemede geçileceğini varsayar.</p>
+        <p id="plan-ozet" class="sonuc" role="status"></p>
+        <details id="plan-kontrol">
+          <summary>Ders durumlarını incele ve elle işaretle</summary>
+          <p class="soluk">Derslerim’deki notlar otomatik eşleşir. Puanlı notlarda CC referans alınır. Geçtim işareti yalnızca bu planı değiştirir.</p>
+          <div id="plan-dersler"></div>
+        </details>
+        <div id="plan-sonuc"></div>
       </div>
     </section>
     <footer>

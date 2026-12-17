@@ -1,3 +1,4 @@
+import {mufredatOku, mufredatIstemi, mufredatClaudeOku, mufredatPlani, ORNEK} from './lib/mufredat.js';
 import {VARSAYILAN_SKALA, dersGecerli, goster, harfAnahtari, hedefHesapla, ortalamalar, yuzdeye} from './lib/not.js';
 import {gerekenDortluk, TABLO_URL, YOK_KAYNAK, yuzlukKarsilik} from './lib/donusum.js';
 import {DURUM, gecisKontrolu, MEVZUAT} from './lib/gecis.js';
@@ -40,7 +41,7 @@ function girdi(deger, {type = 'text', ...nitelikler} = {}) {
 
 const DEPO = 'gno-planlayici-v1';
 const baslangic = () => ({
-  dersler: [], senaryolar: [], skala: {...VARSAYILAN_SKALA}, krediTuru: 'ulusal',
+  mufredat: [], plan: {yariyil: 1, sinir: 30, kosullu: false}, dersler: [], senaryolar: [], skala: {...VARSAYILAN_SKALA}, krediTuru: 'ulusal',
   tekrar: 'son', yuvarlama: 'yuvarla', tema: 'sistem', alanlar: {}
 });
 let durum = baslangic();
@@ -85,6 +86,10 @@ function guncelle() {
   sakla();
 }
 function ayarlariGoster() {
+  $('plan-yariyil').value = durum.plan.yariyil;
+  $('plan-sinir').value = durum.plan.sinir;
+  $('plan-kosullu').checked = durum.plan.kosullu;
+  $('plan-giris').open = !durum.mufredat.length;
   $('tema').value = durum.tema;
   $('kredi-turu').value = durum.krediTuru;
   $('tekrar-kurali').value = durum.tekrar;
@@ -423,6 +428,7 @@ function hesaplariGoster() {
   donusumSonucu = dortluk == null ? '' : `${goster(dortluk)} → ${yuzluk == null ? tabloDurum || 'Tabloda karşılığı yok' : goster(yuzluk)} (${yuvarlamaAdi()})`;
   $('donusum-sonuc').textContent = donusumSonucu || '0–4 arasında bir not gir.';
   gecisSonucunuGoster();
+  planiGoster();
 }
 
 $('donusum-kullan').addEventListener('click', () => {
@@ -530,6 +536,109 @@ $('claude-ac').addEventListener('click', () => {
   void kopyala(istem, 'istem', 'istem-etiket', 'aktarim-durum', 'İstem kopyalandı. Claude’a yapıştır ve JSON yanıtını buraya getir.');
 });
 
+const donemAdi = n => `${n}. yarıyıl · ${n % 2 ? 'Güz' : 'Bahar'}`;
+for (let n = 1; n <= 14; n++) $('plan-yariyil').add(new Option(donemAdi(n), n));
+for (const id of ['yariyil', 'sinir', 'kosullu']) {
+  const alan = $('plan-' + id);
+  alan.addEventListener('input', () => {
+    durum.plan[id] = alan.type === 'checkbox' ? alan.checked : alan.value;
+    guncelle();
+  });
+}
+
+function planYukle({dersler, atlanan, hata}, ornek = false) {
+  if (!dersler.length) {
+    $('plan-durum').textContent = hata ?? `Ders bulunamadı. ${atlanan} satır atlandı.`;
+    return;
+  }
+  if (durum.mufredat.length && !window.confirm('Mevcut müfredat ve elle işaretlenen dersler değiştirilsin mi?')) return;
+  durum.mufredat = dersler;
+  durum.ornek = ornek;
+  $('plan-durum').textContent = `${dersler.length} ders yüklendi. ${atlanan} satır atlandı.`;
+  $('plan-giris').open = false;
+  $('plan-kontrol').open = false;
+  guncelle();
+  $('plan-yariyil').focus();
+}
+$('plan-oku').addEventListener('click', () => planYukle(mufredatOku($('plan-metin').value)));
+$('plan-ornek').addEventListener('click', () => planYukle(mufredatOku(ORNEK), true));
+$('plan-dogrula').addEventListener('click', () =>
+  planYukle(mufredatClaudeOku($('plan-yanit').value, $('plan-metin').value)));
+$('plan-ac').addEventListener('click', () => {
+  const metin = $('plan-metin').value;
+  const istem = mufredatIstemi(metin);
+  if (!metin.trim() || !istem) {
+    $('plan-durum').textContent = 'Önce en fazla 100.000 karakterlik müfredat metnini yapıştır.';
+    return;
+  }
+  window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
+  void kopyala(istem, 'plan-istem', 'plan-etiket', 'plan-durum', 'İstem kopyalandı. Claude’a yapıştır ve JSON yanıtını buraya getir.');
+});
+
+const dersAdi = d => [d.kod, d.ad].filter(Boolean).join(' · ');
+const kosulAdi = gruplar => gruplar.map(g => g.join(' veya ')).join(', ');
+const yukAdi = d => `${d.akts} AKTS · ${d.kredi} kredi`;
+const kalanAdi = d => `${d.sayi} ders yeri · ${yukAdi(d)}`;
+let plan;
+function planMetni(ekle) {
+  ekle('h3', 'Mezuniyete kalan');
+  ekle('p', 'Toplam · ' + kalanAdi(plan.toplam));
+  ekle('p', 'Zorunlu · ' + kalanAdi(plan.zorunlu));
+  ekle('p', 'Seçmeli · ' + kalanAdi(plan.secmeli));
+  ekle('h3', 'Bu dönem alınabilir');
+  ekle('p', donemAdi(durum.plan.yariyil));
+  for (const d of plan.alinabilir) ekle('li', (d.oncelikli ? 'Öncelikli · ' : '') + dersAdi(d) + ' · ' + yukAdi(d));
+  if (!plan.alinabilir.length) ekle('p', 'Bu dönem için ders yok.');
+  ekle('h3', 'Önkoşulu eksik');
+  for (const d of plan.eksik) ekle('li', dersAdi(d) + ' için ' + kosulAdi(d.eksik));
+  if (!plan.eksik.length) ekle('p', 'Eksik önkoşul yok.');
+  ekle('h3', 'Kritik zincir');
+  if (plan.dongu) ekle('p', 'Önkoşul döngüsü bulundu. Zincirin tamamı hesaplanamadı.');
+  if (plan.zincir.length) ekle('p', plan.zincir.join(' → '));
+  if (!plan.toplam.sayi) { ekle('p', 'Tüm dersler tamamlandı.'); return; }
+  ekle('h3', 'En erken mezuniyet yarıyılı tahmini');
+  ekle('p', plan.mezuniyet ? donemAdi(plan.mezuniyet) + ' · Dönem başına en fazla ' + durum.plan.sinir + ' AKTS'
+    : 'AKTS sınırı veya eksik önkoşullar nedeniyle tahmin hesaplanamadı.');
+  for (const t of plan.takvim) ekle('li', donemAdi(t.yariyil) + ' · ' + t.dersler.map(d => d.kod || d.ad).join(', '));
+}
+
+function planiGoster() {
+  $('plan-icerik').hidden = !durum.mufredat.length;
+  $('plan-kurgu').hidden = !durum.ornek;
+  const hedef = $('plan-sonuc');
+  const liste = $('plan-dersler');
+  hedef.replaceChildren();
+  liste.replaceChildren();
+  $('plan-ozet').textContent = '';
+  plan = null;
+  if (!durum.mufredat.length) return;
+  plan = mufredatPlani(durum.mufredat, {...durum, ...durum.plan});
+  $('plan-ozet').textContent = `${plan.alinabilir.length} ders alınabilir · ${plan.toplam.akts} AKTS kaldı`;
+  for (const [i, d] of plan.satirlar.entries()) {
+    const satir = oge('div');
+    satir.className = 'satir';
+    const alan = girdi(d.gectim, {type: 'checkbox'});
+    alan.setAttribute('aria-label', dersAdi(d) + ' dersini geçtim');
+    alan.addEventListener('change', () => {
+      durum.mufredat[i].gectim = alan.checked;
+      guncelle();
+      liste.children[i].querySelector('input').focus({preventScroll: true});
+    });
+    const bilgi = [dersAdi(d), donemAdi(d.yariyil), d.tur === 'secmeli' ? 'Seçmeli' : 'Zorunlu',
+      yukAdi(d), kosulAdi(d.onkosul), d.harf, d.durum].filter(Boolean);
+    satir.append(oge('span', bilgi.join(' · ')), etiket('Geçtim', alan, true));
+    liste.append(satir);
+  }
+  planMetni((tur, metin) => {
+    if (tur !== 'li') hedef.append(oge(tur, metin));
+    else {
+      if (hedef.lastElementChild?.tagName !== 'UL') hedef.append(oge('ul'));
+      hedef.lastElementChild.append(oge('li', metin));
+    }
+  });
+}
+
+
 function depoyuBosalt() {
   try {
     localStorage.removeItem(DEPO);
@@ -544,15 +653,15 @@ $('sakla').addEventListener('change', () => {
   else depoyuBosalt();
 });
 $('sil').addEventListener('click', () => {
-  if (!window.confirm('Dersler, senaryolar, ayarlar ve içe aktarma metinleri silinsin mi?')) return;
+  if (!window.confirm('Dersler, müfredat, senaryolar, ayarlar ve içe aktarma metinleri silinsin mi?')) return;
   const silindi = depoyuBosalt();
   durum = baslangic();
   aktarimSirasi++;
   onizleme = [];
   $('sakla').checked = false;
-  for (const id of ['transkript-metin', 'claude-yanit', 'istem', 'ozet-metin', 'csv-dosya']) $(id).value = '';
-  for (const id of ['istem-etiket', 'ozet-etiket']) $(id).hidden = true;
-  for (const id of ['aktarim-durum', 'skala-durum']) $(id).textContent = '';
+  for (const id of ['plan-metin', 'plan-istem', 'plan-yanit', 'transkript-metin', 'claude-yanit', 'istem', 'ozet-metin', 'csv-dosya']) $(id).value = '';
+  for (const id of ['plan-etiket', 'istem-etiket', 'ozet-etiket']) $(id).hidden = true;
+  for (const id of ['plan-durum', 'aktarim-durum', 'skala-durum']) $(id).textContent = '';
   $('baski').replaceChildren();
   $('skala-formu').reset();
   uygulamayiGoster();
@@ -584,6 +693,10 @@ function ozetHazirla() {
     for (const ders of dersler) ekle('p', `${ders.ad}${ders.kod ? ` (${ders.kod})` : ''} · ${ders.kredi} kredi · ${ders.harf} · ${ders.donem}. dönem${ders.tekrar ? ' · Tekrar' : ''}`);
     ekle('h2', 'Dönem ortalamaları');
     for (const donem of toplam.yno) ekle('p', `${donem.donem}. dönem · ${goster(donem.ortalama)}`);
+  }
+  if (plan) {
+    ekle('h2', 'Müfredat ve önkoşul planı' + (durum.ornek ? ' · Kurgusal örnek' : ''));
+    planMetni((tur, metin) => ekle(tur === 'li' ? 'p' : tur, metin));
   }
   if (hedefSonucu || senaryoSonuclari.some(Boolean)) {
     ekle('h2', 'Hedef ve senaryo');

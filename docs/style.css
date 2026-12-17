@@ -109,3 +109,7 @@ footer { margin-block: 1.25rem 2rem; }
   #baski { display: block; color: #000; background: #fff; overflow-wrap: anywhere; }
   #baski h2, #baski h3 { break-after: avoid; }
 }
+#plan-dersler .satir { border-bottom: 1px solid var(--ince); margin: 0; padding-block: .35rem; }
+#plan-dersler .satir > span { flex: 1 1 22rem; min-width: 0; }
+#plan-sonuc ul { padding-inline-start: 1.25rem; }
+#plan-sonuc li { margin-block: .3rem; }

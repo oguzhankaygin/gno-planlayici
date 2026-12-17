@@ -11,7 +11,27 @@ Ulusal kredi veya AKTS ile dönem ortalamasını (YNO) ve ağırlıklı genel no
 3. **100’lük karşılık.** 4’lük notu gir veya hesaplanan AGNO’yu kullan. 1,00–4,00 aralığındaki iki ondalıklı değerler YÖK tablosundan okunur. Örneğin 3,00 → 76,66 ve 90 eşiği → 3,58.
 4. **Geçiş ön kontrolü.** Mevcut ve hedef programın bilgilerini gir. Beş başvuru yolunun sonucunu, gerekçelerini ve yönetmelik maddelerini incele. Merkezi yerleştirme ve kurum içi geçiş farklı taban puanı alanları kullanır.
 5. **Transkript.** `ad;kredi;not;dönem` başlıklı CSV yükle veya transkript metnini çevrimdışı ayrıştır. CSV dışa aktarımı kod ve tekrar bilgisini de saklar. Metin ayrıştırıcı `MAT101 Matematik I 3 5 BB` gibi satırları tanır. Birden çok sayısal sütun varsa öneriyi transkriptinle karşılaştır. İstersen **Claude’da aç** ile kopyalanan istemi Claude’a yapıştır, dönen JSON’u doğrula ve önizlemeyi incele. Dersler ancak **Derslerime ekle** seçildiğinde aktarılır.
-6. **Özet.** Markdown olarak kopyala veya yazdır. Geçiş sonuçları madde numaralarını ve kaynak bağlantısını içerir.
+6. **Müfredat.** Bölüm tablosunu yapıştır, alınabilir dersleri ve mezuniyete kalan yükü incele.
+7. **Özet.** Markdown olarak kopyala veya yazdır. Geçiş sonuçları madde numaralarını ve kaynak bağlantısını içerir.
+
+## Müfredat ve önkoşul planı
+
+1. Derslerim listesini doldur veya transkriptini aktar. **Müfredat** sekmesinde **Örnek müfredat** ile sekiz yarıyıllık kurgusal bir programı deneyebilirsin.
+2. Bölüm sayfasından veya Excel’den başlıklarıyla birlikte sekmeli tabloyu yapıştır. Yarıyıl sütunu yoksa tablonun üstündeki “1. Yarıyıl”, “III. Yarıyıl” veya “2. Sınıf Bahar Dönemi” gibi ara başlıklar kullanılır; T, U, L gibi ek sütunlar yok sayılır. Noktalı virgüllü CSV için aşağıdaki sırayı kullan. **Planı oluştur** ile yüklenen ve atlanan satır sayılarını kontrol et. Yeni yükleme önceki müfredatın ve elle işaretlenen derslerin yerini alır.
+
+   ```text
+   kod;ad;kredi;akts;dönem;önkoşul;tür
+   MAT101;Matematik I;3+0+3;5;1;-;Z
+   MAT102;Matematik II;3;6;2;MAT101 veya MAT103;Z
+   BLM201;Sayısal Yöntemler;4;6;3;MAT102 ve BLM101;Z
+   SEC-1;Teknik Seçmeli;3;5;5;;S
+   ```
+
+3. Dağınık PDF metni için isteğe bağlı **Claude’da aç** seçeneğini kullan. İstemi Claude’a yapıştır, JSON yanıtını geri getir ve doğrula. Kod ve ad kaynakta aranır. Kredi, AKTS, yarıyıl, tür ve önkoşulların doğruluğunu ayrıca kontrol et.
+4. Başlangıç yarıyılını seç. Tek yarıyıllar güz, çiftler bahar sayılır. Alt dönemden kalanlar önceliklidir. Kod varsa kodla, taraflardan birinde kod yoksa Türkçe küçük harfe çevrilmiş adla eşleştirme yapılır. Derslerim’deki geçerli kayıtlar ve tekrar tercihi kullanılır. DD/DC için koşullu geçişi yalnızca koşulu sağladıysan aç. **Ders durumlarını incele ve elle işaretle** altında muafiyetleri ve tamamlanmış seçmeli yerlerini **Geçtim** ile işaretleyebilirsin. Bu işlem AGNO’yu değiştirmez.
+5. Üniversitenin dönemlik AKTS sınırını gir (varsayılan 30). Kalan kredi ve AKTS’yi, eksik koşulları, kritik zinciri ve tahmini takvimi incele. Plan Markdown ve yazdırma özetlerine eklenir. **Bu tarayıcıda sakla** ile ayrıştırılan dersler, işaretler ve plan ayarları saklanır. Ham müfredat metni ve Claude yanıtı kaydedilmez.
+
+**Planın sınırları.** Her satır tek ders yeridir. Seçmeli havuzunun tüm alternatiflerini ayrı satırlar halinde ekleme. Virgül ve “ve” birlikte gereken kodları, “veya” bir gruptaki alternatifleri belirtir. Parantezli ifadeler ve eş zamanlı koşullar desteklenmez. Kritik zincir alternatifler dahil kalan en uzun bağlantıyı gösterir. Takvimde alternatiflerden birinin geçilmesi yeterlidir. Dersler açıldıkları mevsimde alt yarıyıldan başlayarak kapasiteye sığdıkça yerleştirilir. Üstten ders alma yasağı, çakışma, kontenjan, yaz okulu ve başarısız tekrarlar hesaba katılmaz. Bu yöntem en kısa takvimi garanti etmez. Eksik kod, çözülemeyen döngü veya sınırı aşan yük tahmini engelleyebilir. Bu ön kontrolü danışmanına doğrulat.
 
 ## Kaynaklar
 
