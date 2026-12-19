@@ -1,9 +1,9 @@
 const ON_EK = 'gno-planlayici-';
-const CACHE = ON_EK + 'v3';
+const CACHE = ON_EK + 'v4';
 const DOSYALAR = [
   './', './index.html', './style.css', './app.js', './sw.js', './.nojekyll',
   './manifest.webmanifest', './ikon.svg', './ikon-192.png', './ikon-512.png',
-  './lib/mufredat.js', './lib/not.js', './lib/donusum.js', './lib/gecis.js', './lib/transkript.js', './data/yok-4-100.json'
+  './lib/mufredat.js', './lib/not.js', './lib/ders-notu.js', './lib/donusum.js', './lib/gecis.js', './lib/transkript.js', './data/yok-4-100.json'
 ];
 
 self.addEventListener('install', event => {

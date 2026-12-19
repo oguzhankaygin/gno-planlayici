@@ -32,6 +32,7 @@
   <main class="kapsayici">
     <nav role="tablist" aria-label="Planlayıcı bölümleri">
       <button type="button" role="tab" id="sekme-ders" aria-controls="ders" aria-selected="true">Derslerim</button>
+      <button type="button" role="tab" id="sekme-final" aria-controls="final" aria-selected="false" tabindex="-1">Ders notu</button>
       <button type="button" role="tab" id="sekme-hedef" aria-controls="hedef" aria-selected="false" tabindex="-1">Hedef/Senaryo</button>
       <button type="button" role="tab" id="sekme-donusum" aria-controls="donusum" aria-selected="false" tabindex="-1">100’lük karşılık</button>
       <button type="button" role="tab" id="sekme-gecis" aria-controls="gecis" aria-selected="false" tabindex="-1">Geçiş ön kontrolü</button>
@@ -61,6 +62,38 @@
           <button type="submit">Skalaya ekle</button>
         </form>
         <p id="skala-durum" role="status"></p>
+      </details>
+    </section>
+    <section role="tabpanel" id="final" aria-labelledby="sekme-final" tabindex="0" hidden>
+      <h2>Ders notu: Finalden kaç almalıyım?</h2>
+      <p>Kurallar temsilîdir. Üniversitenin yönetmeliğini kontrol et. Hesap yalnızca mutlak değerlendirme içindir. Çan eğrisinde sonuç kesin değildir.</p>
+      <div id="final-ders" class="alanlar"></div>
+      <p class="soluk">Açıklanmayan puanları boş bırak. Bütünleme girersen finalin yerine kullanılır.</p>
+      <div id="final-bilesenler"></div>
+      <button type="button" id="bilesen-ekle">Bileşen ekle</button>
+      <div id="final-sinav" class="alanlar"></div>
+      <details>
+        <summary>Geçme kuralları ve harf aralıkları</summary>
+        <div id="final-kural" class="alanlar"></div>
+        <p>Barajı kaldırmak için 0 gir. Geçme ve harf alt sınırları yuvarlanan başarı notuna uygulanır. Sınav barajının altında harf FF olur.</p>
+        <div id="final-esik" class="alanlar"></div>
+      </details>
+      <p id="final-kosullu" class="soluk"></p>
+      <p id="final-durum" role="status" aria-live="polite"></p>
+      <dl id="final-kart" class="esikler"></dl>
+      <div id="final-islem" class="alanlar"></div>
+      <label id="final-etiket" hidden>Özet<textarea id="final-metin" readonly></textarea></label>
+      <p id="final-mesaj" role="status"></p>
+      <div id="final-hedef"></div>
+      <details>
+        <summary>0–100 arası sınav senaryoları</summary>
+        <div id="final-tablo"></div>
+      </details>
+      <details>
+        <summary>Bağıl değerlendirme için temsilî T-skoru</summary>
+        <p>Ham başarı notunu sınıfla karşılaştırır. T-skorundan harf atanmaz.</p>
+        <div id="final-sinif" class="alanlar"></div>
+        <p id="final-t" role="status"></p>
       </details>
     </section>
     <section role="tabpanel" id="hedef" aria-labelledby="sekme-hedef" tabindex="0" hidden>

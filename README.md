@@ -12,7 +12,8 @@ Ulusal kredi veya AKTS ile dönem ortalamasını (YNO) ve ağırlıklı genel no
 4. **Geçiş ön kontrolü.** Mevcut ve hedef programın bilgilerini gir. Beş başvuru yolunun sonucunu, gerekçelerini ve yönetmelik maddelerini incele. Merkezi yerleştirme ve kurum içi geçiş farklı taban puanı alanları kullanır.
 5. **Transkript.** `ad;kredi;not;dönem` başlıklı CSV yükle veya transkript metnini çevrimdışı ayrıştır. CSV dışa aktarımı kod ve tekrar bilgisini de saklar. Metin ayrıştırıcı `MAT101 Matematik I 3 5 BB` gibi satırları tanır. Birden çok sayısal sütun varsa öneriyi transkriptinle karşılaştır. İstersen **Claude’da aç** ile kopyalanan istemi Claude’a yapıştır, dönen JSON’u doğrula ve önizlemeyi incele. Dersler ancak **Derslerime ekle** seçildiğinde aktarılır.
 6. **Müfredat.** Bölüm tablosunu yapıştır, alınabilir dersleri ve mezuniyete kalan yükü incele.
-7. **Özet.** Markdown olarak kopyala veya yazdır. Geçiş sonuçları madde numaralarını ve kaynak bağlantısını içerir.
+7. **Ders notu.** Dersi seç veya adını yaz. Vize, ödev ve diğer puanlarla ağırlıkları gir. Final barajını, geçme sınırını, yuvarlamayı ve harf aralıklarını kontrol et. DD ve DC için Müfredat bölümündeki geçiş ayarı kullanılır. FD ve FF geçmez. Geçmek ve her harfe ulaşmak için gereken en düşük tam sayı sınav puanını incele. Bütünleme girildiğinde finalin yerine geçer. Kayıtlı dersin sonucunu yeni bir tekrar senaryosuna ekleyebilirsin.
+8. **Özet.** Markdown olarak kopyala veya yazdır. Geçiş sonuçları madde numaralarını ve kaynak bağlantısını içerir.
 
 ## Müfredat ve önkoşul planı
 
@@ -39,6 +40,8 @@ Ulusal kredi veya AKTS ile dönem ortalamasını (YNO) ve ağırlıklı genel no
 - [Yükseköğretim Kurumlarında Önlisans ve Lisans Düzeyindeki Programlar Arasında Geçiş, Çift Anadal, Yan Dal ile Kurumlar Arası Kredi Transferi Yapılması Esaslarına İlişkin Yönetmelik](https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.13948.pdf), RG 24/04/2010, 27561. Son değişiklik RG 28/02/2026, 33182.
 
 ## Sınırlamalar
+
+Ders notu hesabındaki kurallar temsilîdir. Barajlar, koşullu geçme ve harf aralıkları için üniversitenin yönetmeliğine bak. Harfler yalnızca mutlak sisteme göre hesaplanır. Bağıl değerlendirmede (çan eğrisi) sonuç kesin değildir. Temsilî T-skorundan harf atanmaz.
 
 Üniversitelerin kredi türü, harf skalası, ders tekrarı, yuvarlama ve dönüşüm uygulamaları değişebilir. Hesap, verdiğin ders ve ayarları kullanır. YÖK tablosu 1,00 altındaki iki ondalıklı notları kapsamaz. Çevrimdışı transkript ayrıştırıcı her üniversitenin sütun düzenini tanımaz. Claude doğrulaması dersin metindeki adını/kodunu, aynı satırdaki krediyi ve seçili skaladaki harf notunu kontrol eder. Dönemi, tekrar işaretini ve doğru kredi sütununun seçildiğini önizlemede doğrula.
 

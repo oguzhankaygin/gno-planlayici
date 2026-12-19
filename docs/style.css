@@ -113,3 +113,9 @@ footer { margin-block: 1.25rem 2rem; }
 #plan-dersler .satir > span { flex: 1 1 22rem; min-width: 0; }
 #plan-sonuc ul { padding-inline-start: 1.25rem; }
 #plan-sonuc li { margin-block: .3rem; }
+
+#final table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#final :is(th, td, caption) { text-align: left; padding: .45rem .2rem; border-bottom: 1px solid var(--ince); }
+#final caption { font-weight: 700; }
+#final-esik label { flex-basis: 5rem; }
+#final-bilesenler label { flex-basis: 7rem; }

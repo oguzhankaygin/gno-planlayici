@@ -46,6 +46,7 @@ test('alt dizinde çevrimdışı sayfa, modül ve tablo önbellekten döner', as
   const kayitlar = new Map([
     [scope, oku('index.html')],
     [scope + 'lib/mufredat.js', oku('lib/mufredat.js')],
+    [scope + 'lib/ders-notu.js', oku('lib/ders-notu.js')],
     [scope + 'lib/donusum.js', oku('lib/donusum.js')],
     [scope + 'data/yok-4-100.json', oku('data/yok-4-100.json')]
   ]);

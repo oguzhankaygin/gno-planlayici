@@ -1,3 +1,4 @@
+import {dersNotuBaslangic, dersNotuHesapla, kayitliDersNotu, tekrarSenaryosu} from './lib/ders-notu.js';
 import {mufredatOku, mufredatIstemi, mufredatClaudeOku, mufredatPlani, ORNEK} from './lib/mufredat.js';
 import {VARSAYILAN_SKALA, dersGecerli, goster, harfAnahtari, hedefHesapla, ortalamalar, yuzdeye} from './lib/not.js';
 import {gerekenDortluk, TABLO_URL, YOK_KAYNAK, yuzlukKarsilik} from './lib/donusum.js';
@@ -41,6 +42,7 @@ function girdi(deger, {type = 'text', ...nitelikler} = {}) {
 
 const DEPO = 'gno-planlayici-v1';
 const baslangic = () => ({
+  dersNotu: dersNotuBaslangic(),
   mufredat: [], plan: {yariyil: 1, sinir: 30, kosullu: false}, dersler: [], senaryolar: [], skala: {...VARSAYILAN_SKALA}, krediTuru: 'ulusal',
   tekrar: 'son', yuvarlama: 'yuvarla', tema: 'sistem', alanlar: {}
 });
@@ -49,6 +51,7 @@ try {
   const kayit = localStorage.getItem(DEPO);
   if (kayit) {
     durum = {...durum, ...JSON.parse(kayit)};
+    durum.dersNotu = kayitliDersNotu(durum.dersNotu, durum.dersler);
     $('sakla').checked = true;
   }
 } catch {
@@ -106,6 +109,7 @@ function sekmeAc(secili, odak = false) {
     sekme.tabIndex = aktif ? 0 : -1;
     $(sekme.getAttribute('aria-controls')).hidden = !aktif;
   }
+  if (secili.id === 'sekme-final') finalFormu();
   if (odak) secili.focus();
 }
 for (const [i, sekme] of sekmeler.entries()) {
@@ -166,6 +170,9 @@ function dersleriGoster() {
   $('ders-bos').hidden = !!durum.dersler.length;
   dersTablosu($('ders-tablosu'), durum.dersler.map(ders => ({ders})), i => {
     durum.dersler.splice(i, 1);
+    const secili = Number(durum.dersNotu.ders);
+    if (secili === i) durum.dersNotu = dersNotuBaslangic();
+    else if (secili > i) durum.dersNotu.ders = String(secili - 1);
     for (const senaryo of durum.senaryolar) {
       senaryo.tekrarlar = senaryo.tekrarlar.filter(tekrar => tekrar.ders !== i);
       for (const tekrar of senaryo.tekrarlar) if (tekrar.ders > i) tekrar.ders--;
@@ -227,8 +234,9 @@ const senaryoDersleri = () => [['-1', 'Ders seç'], ...durum.dersler.flatMap((de
   dersGecerli(ders, durum.skala) ? [[String(i), ders.kod ? `${ders.kod} · ${ders.ad}` : ders.ad]] : [])];
 function senaryoDersSecimleriniGuncelle() {
   const secenekler = senaryoDersleri();
-  for (const sec of $('senaryolar').querySelectorAll('select[data-ders]')) {
-    const deger = sec.value;
+  const tekrarlar = durum.senaryolar.flatMap(s => s.tekrarlar);
+  for (const [i, sec] of $('senaryolar').querySelectorAll('select[data-ders]').entries()) {
+    const deger = String(tekrarlar[i].ders);
     sec.replaceChildren(...secenekler.map(([id, ad]) => new Option(ad, id)));
     sec.value = secenekler.some(([id]) => id === deger) ? deger : '-1';
   }
@@ -508,12 +516,15 @@ $('onizleme-ekle').addEventListener('click', () => {
   $('aktarim-durum').textContent = `${gecerli.length} ders Derslerim listesine eklendi.`;
 });
 
-async function kopyala(metin, alan, etiket, mesaj, basarili) {
+async function kopyala(metin, alan, etiket, mesaj, basarili, guncel = () => true) {
+  const kaynak = durum;
   try {
     await navigator.clipboard.writeText(metin);
+    if (kaynak !== durum || !guncel()) return;
     $(etiket).hidden = true;
     $(mesaj).textContent = basarili;
   } catch {
+    if (kaynak !== durum || !guncel()) return;
     $(etiket).hidden = false;
     $(alan).value = metin;
     $(alan).focus();
@@ -727,6 +738,7 @@ window.addEventListener('beforeprint', ozetHazirla);
 
 function uygulamayiGoster() {
   ayarlariGoster();
+  finalFormu();
   dersleriGoster();
   skalayiGoster();
   senaryolariGoster();
@@ -754,3 +766,139 @@ tabloYukle.then(veri => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {
   $('genel-durum').textContent = 'Çevrimdışı önbellek etkinleştirilemedi.';
 });
+
+function finalFormu() {
+  const veri = durum.dersNotu;
+  function alan(ad, nesne, key, metin = false) {
+    const input = girdi(nesne[key], metin ? {} : {inputMode: 'decimal'});
+    input.addEventListener('input', () => {
+      nesne[key] = input.value;
+      finalSonucu();
+      sakla();
+    });
+    return etiket(ad, input);
+  }
+  const ders = secim([['-1', 'Serbest ad'], ...durum.dersler.map((d, i) =>
+    [String(i), [d.kod, d.ad, d.donem + '. dönem'].filter(Boolean).join(' · ')])], veri.ders);
+  const ad = alan('Ders adı', veri, 'ad', true);
+  ad.hidden = veri.ders !== '-1';
+  ders.addEventListener('change', () => {
+    veri.ders = ders.value;
+    ad.hidden = veri.ders !== '-1';
+    finalSonucu();
+    sakla();
+  });
+  $('final-ders').replaceChildren(etiket('Derslerim', ders), ad);
+  $('final-bilesenler').replaceChildren(...veri.bilesenler.map((b, i) => {
+    const satir = oge('div');
+    satir.className = 'alanlar';
+    satir.append(alan('Bileşen ' + (i + 1), b, 'ad', true), alan('Ağırlık (%)', b, 'agirlik'),
+      alan('Puan', b, 'puan'), dugme('Sil', () => {
+        veri.bilesenler.splice(i, 1);
+        finalFormu();
+        sakla();
+        $('bilesen-ekle').focus();
+      }));
+    satir.setAttribute('role', 'group');
+    satir.setAttribute('aria-label', (i + 1) + '. bileşen');
+    satir.lastChild.setAttribute('aria-label', (i + 1) + '. bileşeni sil');
+    return satir;
+  }));
+  $('bilesen-ekle').onclick = () => {
+    veri.bilesenler.push({ad: '', agirlik: '', puan: ''});
+    finalFormu();
+    sakla();
+    $('final-bilesenler').lastChild.querySelector('input').focus();
+  };
+  $('final-sinav').replaceChildren(alan('Final ağırlığı (%)', veri, 'agirlik'),
+    alan('Final puanı', veri, 'final'), alan('Bütünleme puanı', veri, 'but'));
+  const yontem = secim([['yakin', 'En yakın tam sayı'], ['yukari', 'Yukarı'], ['kes', 'Kesme']], veri.yuvarlama);
+  yontem.onchange = () => {
+    veri.yuvarlama = yontem.value;
+    finalSonucu();
+    sakla();
+  };
+  $('final-kural').replaceChildren(alan('Final / bütünleme barajı', veri, 'baraj'),
+    alan('Geçme alt sınırı', veri, 'gecme'), etiket('Yuvarlama', yontem));
+  $('final-esik').replaceChildren(...Object.keys(veri.esikler).filter(h => h !== 'FF')
+    .map(h => alan(h + ' alt sınırı', veri.esikler, h)));
+  $('final-sinif').replaceChildren(alan('Sınıf ortalaması', veri, 'ortalama'), alan('Standart sapma', veri, 'sapma'));
+  finalSonucu();
+}
+
+function finalTablosu(baslik, sutunlar, satirlar) {
+  const tablo = oge('table');
+  tablo.createCaption().textContent = baslik;
+  const ust = tablo.createTHead().insertRow();
+  for (const ad of sutunlar) ust.append(oge('th', ad));
+  const govde = tablo.createTBody();
+  for (const [ad, ...hucreler] of satirlar) {
+    const satir = govde.insertRow();
+    const bas = oge('th', ad);
+    bas.scope = 'row';
+    satir.append(bas, ...hucreler.map(x => oge('td', x)));
+  }
+  return tablo;
+}
+
+function finalSonucu() {
+  const veri = durum.dersNotu;
+  const ders = durum.dersler[veri.ders];
+  const r = dersNotuHesapla(veri, durum.plan.kosullu);
+  $('final-kosullu').textContent = 'Müfredat ayarına göre DD ve DC ' +
+    (durum.plan.kosullu ? 'geçme sınırı sağlanırsa geçer sayılır.' :
+      'koşullu sayılır: AGNO şartı (çoğu üniversitede 2,00) sağlanırsa geçer. Şartı sağlıyorsan Müfredat sekmesinde koşullu geçişi aç.');
+  const sayi = x => x == null ? '—' : x.toLocaleString('tr-TR', {maximumFractionDigits: 2});
+  const gereken = x => x == null ? 'Mümkün değil' : String(x);
+  const sinav = String(veri.but ?? '').trim() ? 'Bütünleme' : 'Final';
+  const sonuc = r.sonuc;
+  for (const id of ['final-kart', 'final-hedef', 'final-tablo', 'final-islem', 'final-mesaj', 'final-t']) {
+    $(id).replaceChildren();
+  }
+  $('final-etiket').hidden = true;
+  $('final-metin').value = '';
+  const kosulluAyri = r.kosulluGecis != null && r.kosulluGecis !== r.gecis;
+  $('final-durum').textContent = r.hata || (r.eksik ? 'Hedefler için eksik dönem içi puanları gir.' :
+    r.kosulluGecis == null ? 'Bu puanlarla geçmek mümkün değil.' :
+    kosulluAyri ? 'Koşullu geçme (DD/DC, AGNO şartına bağlı) için en az ' + r.kosulluGecis +
+      ', kesin geçmek için en az ' + gereken(r.gecis) + ' gerekir.' :
+    'Geçmek için gereken en düşük tam sayı sınav puanı ' + r.gecis + '.');
+  if (r.hata) return;
+  function kart(ad, deger) {
+    const kutu = oge('div');
+    kutu.append(oge('dt', ad), oge('dd', deger));
+    $('final-kart').append(kutu);
+  }
+  kart('Girilenlerin ortalaması', sayi(r.mevcut));
+  if (r.eksik) return;
+  if (kosulluAyri) kart(sinav + ' hedefi (koşullu geçme)', gereken(r.kosulluGecis));
+  kart(sinav + ' hedefi (kesin geçme)', gereken(r.gecis));
+  kart('CC için en az', gereken(r.hedefler.find(x => x.harf === 'CC').gereken));
+  const not = sonuc ? sonuc.not + ' · ' + sonuc.harf +
+    (sonuc.gecti ? ' (geçti)' : sonuc.kosulda ? ' (koşullu: AGNO şartına bağlı)' : ' (kaldı)') : '—';
+  kart('Başarı notu', not);
+  if (sonuc) $('final-durum').textContent += ' Başarı notu ' + not + '.';
+  $('final-hedef').append(finalTablosu('En düşük tam sayı sınav puanları', ['Hedef', '4’lük karşılık', sinav],
+    [...(kosulluAyri ? [['Koşullu geçmek (DD/DC)', '—', gereken(r.kosulluGecis)]] : []),
+      ['Kesin geçmek', '—', gereken(r.gecis)], ...r.hedefler.filter(x => x.harf !== 'FF').map(x =>
+      [x.harf + ' ve üzeri', goster(durum.skala[x.harf]), gereken(x.gereken)])]));
+  $('final-tablo').append(finalTablosu('Mutlak değerlendirme', [sinav, 'Başarı', 'Harf', 'Durum'],
+    r.senaryolar.map(x => [x.puan, x.not, x.harf, !x.uygun ? 'Baraj altı' : x.gecti ? 'Geçti' : x.kosulda ? 'Koşullu' : 'Kaldı'])));
+  $('final-t').textContent = !sonuc ? 'Önce sınav puanını gir.' : r.t == null ?
+    'Sınıf ortalamasını ve sıfırdan büyük standart sapmayı gir.' : 'Temsilî T-skoru ' + sayi(r.t);
+  const ozet = [ders?.ad || veri.ad || 'Ders', $('final-durum').textContent,
+    ...r.hedefler.filter(x => x.harf !== 'FF').map(x => x.harf + ' için ' + gereken(x.gereken))].join('\n');
+  const kopyalaDugmesi = dugme('Özeti kopyala', () =>
+    kopyala(ozet, 'final-metin', 'final-etiket', 'final-mesaj', 'Özet kopyalandı.', () => kopyalaDugmesi.isConnected));
+  $('final-islem').append(kopyalaDugmesi);
+  const senaryo = tekrarSenaryosu(durum, veri.ders, sonuc?.harf);
+  if (senaryo) {
+    $('final-islem').append(dugme('Yeni tekrar senaryosuna ekle', () => {
+      durum.senaryolar.push(senaryo);
+      senaryolariGoster();
+      guncelle();
+      sekmeAc($('sekme-hedef'));
+      $('senaryolar').lastElementChild.querySelector('select').focus();
+    }));
+  }
+}
